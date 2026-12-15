@@ -1,0 +1,14 @@
+# Sơ đồ trực quan & tài liệu cá nhân của AI Agent
+.archify/
+.agents/
+.claude/
+CLAUDE.md
+
+# Tệp hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
