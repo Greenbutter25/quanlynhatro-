@@ -3,11 +3,7 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/main.php
- * BỘ HÀM DÙNG CHUNG CHO TOÀN HỆ THỐNG (Toast, Format, XSS Escape, Debounce & Trạm AJAX callApi)
- * -----------------------------------------------------------------------------------------------
- * [ĐIỂM NHẤN THUYẾT TRÌNH]:
- * Thay vì lặp lại fetch() + FormData + try/catch ở hàng chục chỗ, toàn bộ 5 phân hệ quản trị
- * (Phòng, Khách thuê, Hợp đồng, Hóa đơn, Dịch vụ) đều đi qua hàm callApi() duy nhất bên dưới.
+ * Các hàm tiện ích dùng chung (Toast, Format tiền tệ, Escape XSS, Debounce & gọi AJAX callApi)
  */
 
 function showToast(message, type = 'success') {
@@ -50,8 +46,7 @@ function formatVND(amount) {
     return Number(amount || 0).toLocaleString('vi-VN') + ' ₫';
 }
 
-// Kỹ thuật Debounce cho Flow Tìm kiếm: Đợi người dùng ngừng gõ phím đủ `wait` ms (350ms)
-// mới thực sự gọi AJAX lên server, giúp giảm tải truy vấn MySQL khi gõ chuỗi dài.
+// Trì hoãn gọi hàm cho tới khi người dùng ngừng gõ đủ `wait` ms (giảm tải truy vấn khi tìm kiếm)
 function debounce(func, wait = 300) {
     let timeout;
     return function (...args) {

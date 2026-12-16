@@ -3,13 +3,7 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/rooms.php
- * QUẢN LÝ PHÒNG TRỌ - MẪU CHUẨN 4 FLOW (SỬA, XÓA, THÊM, TÌM KIẾM) QUA AJAX
- * ------------------------------------------------------------------------
- * Khuôn mẫu 4 bước chung cho mọi thao tác:
- *   Bước 1: Bắt sự kiện người dùng trên Giao diện (gõ tìm kiếm / bấm nút Thêm, Sửa, Xóa).
- *   Bước 2: Gọi callApi('room', payload) -> gửi HTTP POST kèm nhãn `action` tới ajax/room_handler.php.
- *   Bước 3: Handler kiểm tra quyền Admin -> gọi Model PDO thực thi SQL -> trả JSON {success, message, data}.
- *   Bước 4: Nhận JSON -> hiện thông báo Toast và gọi loadRooms() vẽ lại bảng ngay lập tức (không reload trang).
+ * Quản lý phòng trọ: Tìm kiếm, lọc và Thêm/Sửa/Xóa bất đồng bộ qua callApi()
  */
 
 let roomModalInstance = null;
@@ -18,23 +12,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalEl = document.getElementById('roomModal');
     if (modalEl) roomModalInstance = new bootstrap.Modal(modalEl);
 
-    // Gắn sự kiện Submit cho Modal dùng chung của cả Flow THÊM MỚI và Flow SỬA
+    // Gắn sự kiện submit cho Modal dùng chung của cả Thêm mới và Chỉnh sửa
     document.getElementById('roomForm')?.addEventListener('submit', handleRoomFormSubmit);
 
-    // Gắn sự kiện cho Flow TÌM KIẾM & LỌC: ô gõ chữ dùng debounce(350ms), ô chọn tầng/trạng thái lọc ngay khi đổi
+    // Tìm kiếm theo từ khóa (debounce 350ms) và lọc tức thì theo trạng thái, tầng
     document.getElementById('searchRoom')?.addEventListener('input', debounce(loadRooms, 350));
     document.getElementById('filterStatus')?.addEventListener('change', loadRooms);
     document.getElementById('filterFloor')?.addEventListener('change', loadRooms);
 
-    // Tải danh sách phòng ngay khi mở trang (Single Source of Truth - chỉ vẽ bảng ở 1 nơi duy nhất)
+    // Tải danh sách phòng ngay khi mở trang
     loadRooms();
 });
 
-/**
- * [FLOW 3 - THÊM MỚI (Bước mở Modal)]:
- * Reset trắng form và quan trọng nhất là xóa rỗng ô ẩn `roomId = ''`
- * để lát nữa bấm Lưu, hàm handleRoomFormSubmit biết đây là thao tác THÊM MỚI (action = 'create').
- */
+// Mở Modal thêm phòng mới: reset trắng form và đặt roomId rỗng để phân biệt với chỉnh sửa
 function openCreateRoomModal() {
     document.getElementById('roomModalTitle').textContent = 'Thêm phòng mới';
     document.getElementById('roomId').value = '';
@@ -46,11 +36,7 @@ function openCreateRoomModal() {
     if (preview) preview.src = defaultImg;
 }
 
-/**
- * [FLOW 1 - SỬA THÔNG TIN (Pha 1/2: Lấy dữ liệu cũ đổ lên Modal)]:
- * Gửi action = 'get' kèm id lên server -> lấy thông tin hiện tại của phòng đổ vào các ô input,
- * đồng thời gán `roomId = r.id` (có số) để đánh dấu Modal đang ở chế độ CHỈNH SỬA.
- */
+// Mở Modal chỉnh sửa: gọi action='get' lấy thông tin phòng theo ID đổ lên form và gán roomId
 async function openEditRoomModal(id) {
     const res = await callApi('room', { action: 'get', id });
     if (!res.success) return;
@@ -72,12 +58,7 @@ async function openEditRoomModal(id) {
     roomModalInstance.show();
 }
 
-/**
- * [FLOW 1 (Pha 2/2) & FLOW 3 - XỬ LÝ LƯU FORM DÙNG CHUNG]:
- * Kiểm tra ô ẩn `#roomId`:
- *   - Nếu có ID -> gửi `action = 'update'` (Cập nhật bản ghi đang sửa).
- *   - Nếu rỗng  -> gửi `action = 'create'` (Thêm bản ghi mới vào CSDL).
- */
+// Lưu thông tin từ Modal: nếu roomId có giá trị thì gửi 'update', ngược lại gửi 'create'
 async function handleRoomFormSubmit(e) {
     e.preventDefault();
     const id = document.getElementById('roomId').value;
@@ -89,11 +70,7 @@ async function handleRoomFormSubmit(e) {
     }
 }
 
-/**
- * [FLOW 2 - XÓA BẢN GHI]:
- * Chốt an toàn 1: Hỏi confirm() trên trình duyệt tránh bấm nhầm.
- * Gửi `action = 'delete'` kèm id -> Nếu phòng từng có hợp đồng, Server sẽ chặn và tự bật Toast đỏ báo lỗi.
- */
+// Xác nhận và gửi yêu cầu xóa phòng theo ID (server sẽ chặn nếu phòng đã có hợp đồng)
 async function deleteRoom(id, name) {
     if (!confirm(`Bạn có chắc chắn muốn xóa "${name}" không?`)) return;
     const res = await callApi('room', { action: 'delete', id });
@@ -103,10 +80,7 @@ async function deleteRoom(id, name) {
     }
 }
 
-/**
- * [FLOW 4 - TÌM KIẾM & LỌC ĐA ĐIỀU KIỆN]:
- * Gom từ khóa tìm kiếm + trạng thái + tầng gửi lên `action = 'list'`, nhận mảng JSON và vẽ lại <tbody>.
- */
+// Tải danh sách phòng theo điều kiện tìm kiếm/lọc hiện tại và render lại bảng
 async function loadRooms() {
     const res = await callApi('room', {
         action: 'list',

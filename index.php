@@ -2,15 +2,13 @@
 /**
  * index.php - FRONT CONTROLLER & ROUTER TRUNG TÂM
  * ------------------------------------------------------------
- * [THUYẾT TRÌNH KIẾN TRÚC MVC]:
  * - Mọi yêu cầu tải trang (HTTP GET ?page=...) đều đi qua điểm vào duy nhất này.
- * - Tách bạch 3 nhóm quyền truy cập:
+ * - Tách bạch các nhóm quyền truy cập:
  *   1. Công khai (Public):  page=home (xem 40 phòng trống, lọc giá/tầng, đặt lịch Zalo)
  *   2. Xác thực (Auth):     page=login, logout, change_password
- *   3. Chủ trọ (Admin):     rooms, tenants, contracts, invoices, services (bảo vệ bởi requireRole('admin'))
+ *   3. Chủ trọ (Admin):     rooms, tenants, contracts, invoices, services (requireRole('admin'))
  *   4. Khách thuê (Tenant): my_room, tenant_services, tenant_contract, tenant_invoices (requireRole('tenant'))
- * - Lưu ý: Các thao tác Thêm/Sửa/Xóa/Tìm kiếm không đi qua index.php mà gọi bất đồng bộ
- *   từ trình duyệt thẳng tới thư mục ajax/*_handler.php để không phải tải lại trang.
+ * - Các thao tác Thêm/Sửa/Xóa/Tìm kiếm gọi bất đồng bộ qua thư mục ajax/*_handler.php.
  */
 
 if (session_status() === PHP_SESSION_NONE) {

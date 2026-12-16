@@ -3,9 +3,7 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/tenants.php
- * QUẢN LÝ KHÁCH THUÊ - ÁP DỤNG CÙNG KHUÔN MẪU 4 FLOW (SỬA, XÓA, THÊM, TÌM KIẾM)
- * - Thêm mới chỉ tạo hồ sơ cá nhân (CCCD, SĐT, quê quán); tài khoản đăng nhập chỉ cấp khi ký Hợp đồng.
- * - Tìm kiếm tức thì theo Họ tên, SĐT hoặc số CCCD qua debounce(350ms).
+ * Quản lý hồ sơ khách thuê: Tìm kiếm tức thì (tên, SĐT, CCCD) và Thêm/Sửa/Xóa qua callApi()
  */
 
 let tenantModalInstance = null;

@@ -1,11 +1,9 @@
 <?php
 // ============================================================
 // KIỂM TRA ĐĂNG NHẬP & PHÂN QUYỀN TRUY CẬP (AUTH MIDDLEWARE)
-// [THUYẾT TRÌNH BẢO MẬT]:
-// - Dùng PHP Session ($_SESSION['user_id'], $_SESSION['role']) để giữ trạng thái đăng nhập.
-// - requireLogin(): Chặn khách chưa đăng nhập, đẩy về trang login.
-// - requireRole($role): Chặn truy cập chéo vai trò (VD: khách thuê cố gõ URL của Admin
-//   sẽ bị điều hướng ngược về cổng 'my_room' của khách thuê).
+// - Dùng PHP Session ($_SESSION['user_id'], $_SESSION['role']) lưu trạng thái đăng nhập.
+// - requireLogin(): Chặn người dùng chưa đăng nhập, chuyển hướng về trang login.
+// - requireRole($role): Chặn truy cập chéo vai trò giữa Admin và Khách thuê.
 // ============================================================
 
 if (session_status() === PHP_SESSION_NONE) {

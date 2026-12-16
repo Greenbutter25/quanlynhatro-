@@ -1,7 +1,7 @@
 <?php
 /**
- * ajax/tenant_handler.php - TRẠM ĐIỀU PHỐI AJAX QUẢN LÝ KHÁCH THUÊ
- * Hỗ trợ đủ 4 Flow chuẩn: get + update (Sửa), delete (Xóa an toàn), create (Thêm hồ sơ), list (Tìm kiếm).
+ * ajax/tenant_handler.php
+ * Xử lý các yêu cầu AJAX quản lý hồ sơ khách thuê (get, create, update, delete, list)
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

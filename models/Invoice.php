@@ -90,10 +90,8 @@ class Invoice {
     }
 
     /**
-     * [NGHIỆP VỤ ĐẶC BIỆT - LẬP HÓA ĐƠN & CHỤP SNAPSHOT DỊCH VỤ]:
-     * - Chặn lập trùng 2 hóa đơn cho cùng 1 hợp đồng trong cùng 1 tháng (contract_id + billing_month).
-     * - Tự tính lại `service_total` từ CSDL ở phía Server (không tin số tiền gửi từ trình duyệt lên) và lưu
-     *   bản chụp JSON `service_details` để sau này Chủ trọ có tăng giá dịch vụ thì hóa đơn tháng cũ vẫn giữ nguyên giá lúc chốt!
+     * Lập hóa đơn tháng mới: kiểm tra trùng kỳ thanh toán, tính tổng dịch vụ từ CSDL
+     * và lưu JSON snapshot chi tiết dịch vụ tại thời điểm lập hóa đơn.
      * @return int|false
      */
     public function create(array $data) {
