@@ -1,6 +1,8 @@
 <?php
 // ============================================================
-// MODEL: ROOM (PHÒNG TRỌ)
+// MODEL: ROOM (PHÒNG TRỌ - MẪU CHUẨN PDO PREPARED STATEMENTS)
+// Thực thi trực tiếp SQL cho 4 Flow: getAll (Tìm kiếm), getById + update (Sửa),
+// create (Thêm mới), delete (Xóa có kiểm tra ràng buộc hợp đồng).
 // ============================================================
 
 require_once __DIR__ . '/../config/database.php';
@@ -12,6 +14,12 @@ class Room {
         $this->db = Database::getInstance()->getConnection();
     }
 
+    /**
+     * [FLOW 4 - TÌM KIẾM & LỌC ĐỘNG]:
+     * - LEFT JOIN sang contracts (status='active') và tenants để hiển thị luôn tên khách đang ở phòng đó.
+     * - Dùng mẹo `WHERE 1=1` để linh hoạt nối thêm điều kiện `AND ...` khi người dùng chọn bộ lọc.
+     * - Lưu ý PDO: Khi tắt ATTR_EMULATE_PREPARES, mỗi vị trí tham số phải có tên riêng (:room_search, :description_search).
+     */
     public function getAll(array $filters = []): array {
         $sql = "SELECT r.*,
                        c.id AS active_contract_id,
@@ -45,6 +53,9 @@ class Room {
         return $stmt->fetchAll();
     }
 
+    /**
+     * [FLOW 1 - SỬA (Pha 1)]: Truy vấn chi tiết 1 phòng theo khóa chính ID để đổ dữ liệu cũ lên Modal.
+     */
     public function getById(int $id): ?array {
         $stmt = $this->db->prepare("SELECT * FROM rooms WHERE id = :id");
         $stmt->execute([':id' => $id]);
@@ -60,7 +71,10 @@ class Room {
         return $stmt->fetchAll();
     }
 
-    /** @return int|false */
+    /**
+     * [FLOW 3 - THÊM MỚI]: Chèn phòng mới bằng Prepared Statement; tự gán ảnh mặc định nếu người dùng bỏ trống.
+     * @return int|false ID của phòng vừa tạo hoặc false nếu thất bại
+     */
     public function create(array $data) {
         $defaultImg = 'assets/images/rooms/placeholder.jpg';
         $sql = "INSERT INTO rooms (room_name, floor, area, price, status, description, image, max_tenants)
@@ -79,6 +93,9 @@ class Room {
         return $ok ? (int)$this->db->lastInsertId() : false;
     }
 
+    /**
+     * [FLOW 1 - SỬA (Pha 2)]: Cập nhật toàn bộ thông tin phòng theo ID sau khi người dùng bấm Lưu trên Modal.
+     */
     public function update(int $id, array $data): bool {
         $sql = "UPDATE rooms
                 SET room_name = :room_name,
@@ -109,6 +126,11 @@ class Room {
         return $stmt->execute([':status' => $status, ':id' => $id]);
     }
 
+    /**
+     * [FLOW 2 - XÓA AN TOÀN]:
+     * Kiểm tra bảng `contracts` trước khi xóa: Nếu phòng đã từng phát sinh hợp đồng thuê (kể cả đã thanh lý)
+     * thì ném Exception chặn xóa nhằm bảo toàn lịch sử doanh thu & hóa đơn.
+     */
     public function delete(int $id): bool {
         $checkStmt = $this->db->prepare("SELECT COUNT(*) FROM contracts WHERE room_id = :id");
         $checkStmt->execute([':id' => $id]);

@@ -3,7 +3,8 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/services.php
- * Quản lý đơn giá dịch vụ: Thêm/Sửa/Xóa không tải lại trang theo khuôn mẫu callApi()
+ * QUẢN LÝ ĐƠN GIÁ DỊCH VỤ - THÊM / SỬA / XÓA DẠNG THẺ (CARD) KHÔNG TẢI LẠI TRANG
+ * - Phân biệt 2 loại dịch vụ: Tính theo chỉ số đồng hồ (Điện, Nước) và Khoán cố định tháng (Wifi, Giặt sấy, Xe...).
  */
 
 let serviceModalInstance = null;

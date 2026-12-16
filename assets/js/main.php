@@ -3,7 +3,11 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/main.php
- * Bộ hàm dùng chung cho toàn hệ thống Quản Lý Nhà Trọ (Toast, Format, Escape & AJAX)
+ * BỘ HÀM DÙNG CHUNG CHO TOÀN HỆ THỐNG (Toast, Format, XSS Escape, Debounce & Trạm AJAX callApi)
+ * -----------------------------------------------------------------------------------------------
+ * [ĐIỂM NHẤN THUYẾT TRÌNH]:
+ * Thay vì lặp lại fetch() + FormData + try/catch ở hàng chục chỗ, toàn bộ 5 phân hệ quản trị
+ * (Phòng, Khách thuê, Hợp đồng, Hóa đơn, Dịch vụ) đều đi qua hàm callApi() duy nhất bên dưới.
  */
 
 function showToast(message, type = 'success') {
@@ -35,6 +39,7 @@ function showToast(message, type = 'success') {
     toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
 }
 
+// Mã hóa ký tự đặc biệt HTML (& < > " ') trước khi gắn vào innerHTML -> Chống tấn công XSS
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -45,6 +50,8 @@ function formatVND(amount) {
     return Number(amount || 0).toLocaleString('vi-VN') + ' ₫';
 }
 
+// Kỹ thuật Debounce cho Flow Tìm kiếm: Đợi người dùng ngừng gõ phím đủ `wait` ms (350ms)
+// mới thực sự gọi AJAX lên server, giúp giảm tải truy vấn MySQL khi gõ chuỗi dài.
 function debounce(func, wait = 300) {
     let timeout;
     return function (...args) {

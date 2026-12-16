@@ -1,8 +1,16 @@
 <?php
 /**
- * index.php
- * Front Controller & Routing chính của hệ thống Quản Lý Nhà Trọ
- * Khóa học: Lập trình Web (LTW) - MSSV: B23DCAT013
+ * index.php - FRONT CONTROLLER & ROUTER TRUNG TÂM
+ * ------------------------------------------------------------
+ * [THUYẾT TRÌNH KIẾN TRÚC MVC]:
+ * - Mọi yêu cầu tải trang (HTTP GET ?page=...) đều đi qua điểm vào duy nhất này.
+ * - Tách bạch 3 nhóm quyền truy cập:
+ *   1. Công khai (Public):  page=home (xem 40 phòng trống, lọc giá/tầng, đặt lịch Zalo)
+ *   2. Xác thực (Auth):     page=login, logout, change_password
+ *   3. Chủ trọ (Admin):     rooms, tenants, contracts, invoices, services (bảo vệ bởi requireRole('admin'))
+ *   4. Khách thuê (Tenant): my_room, tenant_services, tenant_contract, tenant_invoices (requireRole('tenant'))
+ * - Lưu ý: Các thao tác Thêm/Sửa/Xóa/Tìm kiếm không đi qua index.php mà gọi bất đồng bộ
+ *   từ trình duyệt thẳng tới thư mục ajax/*_handler.php để không phải tải lại trang.
  */
 
 if (session_status() === PHP_SESSION_NONE) {

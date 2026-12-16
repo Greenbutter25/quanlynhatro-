@@ -3,7 +3,9 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/tenants.php
- * Quản lý khách thuê: Tìm kiếm & Thêm/Sửa/Xóa (CRUD) theo khuôn mẫu 4 bước qua callApi()
+ * QUẢN LÝ KHÁCH THUÊ - ÁP DỤNG CÙNG KHUÔN MẪU 4 FLOW (SỬA, XÓA, THÊM, TÌM KIẾM)
+ * - Thêm mới chỉ tạo hồ sơ cá nhân (CCCD, SĐT, quê quán); tài khoản đăng nhập chỉ cấp khi ký Hợp đồng.
+ * - Tìm kiếm tức thì theo Họ tên, SĐT hoặc số CCCD qua debounce(350ms).
  */
 
 let tenantModalInstance = null;

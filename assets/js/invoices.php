@@ -3,7 +3,11 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/invoices.php
- * Quản lý hóa đơn: Tính tiền tự động & Cập nhật thanh toán qua callApi()
+ * QUẢN LÝ HÓA ĐƠN HÀNG THÁNG - TỰ ĐỘNG KÉO CHỈ SỐ CŨ & TÍNH TỔNG TIỀN THỜI GIAN THỰC
+ * - Khi chọn hợp đồng (onSelectContract): gọi AJAX `get_last_readings` lấy số điện/nước mới của kỳ trước
+ *   làm số cũ kỳ này, đồng thời lấy danh sách dịch vụ khách đã đăng ký.
+ * - Khi gõ chỉ số mới (calculateInvoiceTotal): tự tính ngay Tổng tiền = Tiền phòng + Điện + Nước + Dịch vụ.
+ * - Đổi trạng thái Thu tiền / Chưa thu (togglePaymentStatus) và Xem chi tiết snapshot dịch vụ (viewInvoiceDetail).
  */
 
 let invoiceModalInstance = null;

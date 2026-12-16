@@ -1,5 +1,12 @@
 <?php
-// ajax/invoice_handler.php
+/**
+ * ajax/invoice_handler.php - TRẠM ĐIỀU PHỐI AJAX HÓA ĐƠN HÀNG THÁNG
+ * - 'create'            : Lập hóa đơn mới (tự động chụp JSON snapshot các dịch vụ khách đang dùng tại thời điểm lập).
+ * - 'update_status'     : Đổi trạng thái Đã thanh toán / Chưa thanh toán.
+ * - 'get'               : Xem chi tiết hóa đơn kèm danh sách dịch vụ đã chốt.
+ * - 'delete'            : Xóa hóa đơn.
+ * - 'get_last_readings' : Tự lấy chỉ số điện/nước mới của tháng gần nhất làm chỉ số cũ cho tháng này.
+ */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

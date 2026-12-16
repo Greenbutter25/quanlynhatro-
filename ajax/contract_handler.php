@@ -1,5 +1,10 @@
 <?php
-// ajax/contract_handler.php
+/**
+ * ajax/contract_handler.php - TRẠM ĐIỀU PHỐI AJAX HỢP ĐỒNG THUÊ PHÒNG
+ * - 'create'      : Lập hợp đồng mới (bắt buộc xác nhận đã ký + hỗ trợ cấp tài khoản khách thuê trong cùng Transaction).
+ * - 'terminate'   : Thanh lý hợp đồng & tự động trả trạng thái phòng về 'available' (Trống).
+ * - 'get_options' : Nạp danh sách khách chưa có phòng & phòng đang trống mới nhất cho Modal tạo hợp đồng.
+ */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

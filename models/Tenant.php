@@ -12,6 +12,10 @@ class Tenant {
         $this->db = Database::getInstance()->getConnection();
     }
 
+    /**
+     * [FLOW 4 - TÌM KIẾM KHÁCH THUÊ]:
+     * Tìm đồng thời trên 3 trường (Họ tên, Số điện thoại, Số CCCD) bằng toán tử LIKE và PDO Prepared Statement.
+     */
     public function getAll(string $search = ''): array {
         $sql = "SELECT t.*,
                        u.username,
@@ -103,6 +107,9 @@ class Tenant {
         ]);
     }
 
+    /**
+     * [FLOW 2 - XÓA KHÁCH THUÊ AN TOÀN]: Chặn xóa nếu khách thuê đã có lịch sử ký hợp đồng.
+     */
     public function delete(int $id): bool {
         $checkStmt = $this->db->prepare("SELECT COUNT(*) FROM contracts WHERE tenant_id = :id");
         $checkStmt->execute([':id' => $id]);

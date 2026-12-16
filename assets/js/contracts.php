@@ -3,7 +3,11 @@ header('Content-Type: application/javascript; charset=UTF-8');
 ?>
 /**
  * assets/js/contracts.php
- * Quản lý hợp đồng & trả phòng qua callApi()
+ * QUẢN LÝ HỢP ĐỒNG THUÊ & TRẢ PHÒNG
+ * - Khi chọn phòng trống: tự động điền giá thuê và tiền đặt cọc tương ứng (onSelectRoom).
+ * - Lập hợp đồng mới (action='create'): tự động đổi trạng thái phòng sang 'occupied' + tùy chọn cấp tài khoản khách thuê.
+ * - Kết thúc hợp đồng / Trả phòng (action='terminate'): tự động giải phóng phòng về 'available'.
+ * - Xem dịch vụ đăng ký (viewContractServices): mở Modal đối soát các gói tiện ích khách đang dùng.
  */
 
 let contractModalInstance = null;

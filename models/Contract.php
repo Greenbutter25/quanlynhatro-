@@ -92,7 +92,15 @@ class Contract {
         return $stmt->fetch() ?: null;
     }
 
-    /** @return int|false */
+    /**
+     * [NGHIỆP VỤ ĐẶC BIỆT - KÝ HỢP ĐỒNG TRONG TRANSACTION]:
+     * Gom 3 thao tác vào chung 1 giao dịch nguyên tử (ACID Transaction / Savepoint):
+     *   1. Khóa dòng (SELECT ... FOR UPDATE) kiểm tra phòng đang trống & khách chưa có hợp đồng active.
+     *   2. Tạo bản ghi hợp đồng mới trong bảng `contracts`.
+     *   3. Tự động chuyển trạng thái phòng sang 'occupied' (Đang thuê) + Tùy chọn tạo & liên kết tài khoản đăng nhập cho khách.
+     * -> Nếu bất kỳ bước nào lỗi, toàn bộ giao dịch tự động ROLLBACK để không bao giờ bị lệch dữ liệu!
+     * @return int|false
+     */
     public function create(array $data) {
         if (empty($data['signed_confirmed'])) {
             throw new InvalidArgumentException('Chỉ lập hợp đồng sau khi đã xác nhận ký.');
@@ -176,6 +184,10 @@ class Contract {
         }
     }
 
+    /**
+     * [NGHIỆP VỤ TRẢ PHÒNG / THANH LÝ HỢP ĐỒNG]:
+     * Dùng Transaction đồng bộ 2 việc cùng lúc: Đổi hợp đồng sang 'terminated' và trả phòng về 'available' (Trống).
+     */
     public function terminate(int $id): bool {
         $contract = $this->getById($id);
         if (!$contract) {

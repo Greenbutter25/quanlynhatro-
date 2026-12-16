@@ -1,6 +1,9 @@
 <?php
 // ============================================================
 // CÁC HÀM TIỆN ÍCH DÙNG CHUNG (Tương thích cả PHP 7.4 & PHP 8+)
+// - jsonResponse(): Chuẩn hóa mọi phản hồi AJAX về cùng 1 cấu trúc JSON { success, message, data }
+// - sanitize() / htmlspecialchars(): Lọc đầu ra chống tấn công XSS
+// - formatVND(), formatDate(), get*Badge(): Định dạng tiền tệ, ngày tháng & nhãn trạng thái
 // ============================================================
 
 function jsonResponse(bool $success, string $message, $data = null): void {

@@ -120,6 +120,10 @@ class Database {
             '</div>');
     }
 
+    /**
+     * Singleton Pattern: Đảm bảo trong suốt 1 vòng đời HTTP Request chỉ mở
+     * duy nhất 1 kết nối PDO tới MySQL, tiết kiệm tài nguyên máy chủ.
+     */
     public static function getInstance(): Database {
         if (self::$instance === null) {
             self::$instance = new self();
